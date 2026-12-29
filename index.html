@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will you be my Valentine?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#f9bfcd;--red:#c9142c;--deep:#4a0a16;--paper:#fff6ee;--gold:#f3b33d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--pink);color:var(--deep);font:400 18px/1.5 Onest,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:hidden}
+h1,h2{font-family:"Yeseva One",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,68px)}
+h2{font-size:clamp(28px,5.5vw,42px)}
+p{margin:0}
+header{display:flex;justify-content:flex-end;gap:4px;padding:12px 16px}
+header button{background:none;border:0;color:var(--deep);font:600 15px Onest,system-ui,sans-serif;padding:10px 12px;min-height:44px;cursor:pointer;border-radius:10px}
+header button:hover{background:#ffffff66}
+main{flex:1;display:grid;place-items:center;padding:8px 20px 48px}
+section{width:100%;max-width:620px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;animation:show .45s ease-out}
+@keyframes show{from{opacity:0}}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.btn{font:600 19px/1.2 Onest,system-ui,sans-serif;border:0;border-radius:14px;padding:16px 30px;min-height:54px;cursor:pointer;background:var(--red);color:#fff}
+.btn:hover{background:#ab0e23}
+.plain{background:var(--paper);color:var(--deep)}
+.plain:hover{background:#fff}
+
+/* envelope */
+.env{border:0;background:none;padding:0;cursor:pointer;width:min(400px,84vw);display:block;transition:transform .25s}
+.env:hover{transform:rotate(-2deg)}
+.env svg{display:block;width:100%;height:auto;overflow:visible}
+.flap{transform-origin:200px 20px;transition:transform .25s ease-in}
+.back{transform-origin:200px 20px;transform:scaleY(0);transition:transform .25s .25s ease-out}
+#envTitle{transition:opacity .2s}
+#s-env:has(.open) #envTitle{opacity:0}
+.letter{transition:transform .6s .35s ease-out}
+.env.open .flap{transform:scaleY(0)}
+.env.open .back{transform:scaleY(-.75)}
+.env.open .seal{opacity:0}
+.env.open .letter{transform:translateY(-70px)}
+
+/* quiz */
+.card{background:var(--paper);border-radius:22px;padding:34px 26px;width:100%;display:grid;gap:22px}
+.opts{display:grid;gap:10px}
+.opt{font:600 18px/1.3 Onest,system-ui,sans-serif;text-align:left;color:var(--deep);background:#fde3e8;border:2px solid transparent;border-radius:12px;padding:15px 18px;cursor:pointer}
+.opt:hover{border-color:var(--red)}
+.opt.bad{opacity:.5;text-decoration:line-through}
+.opt.good{background:var(--red);color:#fff}
+.say{min-height:27px;color:var(--red);font-weight:600}
+.count{font-size:16px}
+
+/* question */
+.pic{width:min(330px,76vw);aspect-ratio:1;border:12px solid #fff;background:#fff;rotate:-2deg;overflow:hidden}
+.pic svg,.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.row{display:flex;gap:18px;align-items:center;justify-content:center;min-height:90px}
+#yes{transition:transform .25s}
+#no.run{position:fixed;z-index:5;margin:0;transition:left .22s ease-out,top .22s ease-out;white-space:nowrap;touch-action:none}
+.gap{visibility:hidden}
+
+/* ticket */
+.ticket{background:var(--red);color:#fff;width:100%;border-radius:18px;padding:32px 24px;display:grid;gap:12px;-webkit-mask:radial-gradient(circle 15px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 15px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.ticket h2{overflow-wrap:anywhere}
+.ticket b{color:#ffd98d}
+
+/* form */
+form{background:var(--paper);border-radius:22px;padding:28px 24px;width:100%;display:grid;gap:20px;text-align:left}
+label{display:grid;gap:6px;font-weight:600;font-size:16px}
+input{font:400 17px Onest,system-ui,sans-serif;color:var(--deep);padding:12px 14px;border:2px solid #e8b3bd;border-radius:10px;background:#fff;width:100%;min-width:0}
+input:focus{border-color:var(--red);outline:0}
+fieldset{border:0;border-top:2px solid #f6d3d9;margin:0;padding:18px 0 0;display:grid;gap:10px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hint{font-size:15px}
+.done{display:grid;gap:12px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+
+.heart{position:fixed;top:-50px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){*,#no.run{animation:none!important;transition:none!important}.heart{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <button id="sound" type="button"></button>
+  <button id="lang" type="button"></button>
+</header>
+<main>
+  <section id="s-env">
+    <h2 id="envTitle"></h2>
+    <button class="env" id="env" type="button">
+      <svg viewBox="0 0 400 280" aria-hidden="true">
+        <rect y="20" width="400" height="260" rx="14" fill="#a50f24"/>
+        <path class="back" d="M0 34a14 14 0 0 1 14-14H386a14 14 0 0 1 14 14L212 178q-12 9-24 0z" fill="#a50f24"/>
+        <g class="letter"><rect x="28" y="36" width="344" height="220" rx="6" fill="#fff6ee"/><path d="M200 128c-14-28-54-20-54 10 0 26 34 42 54 60 20-18 54-34 54-60 0-30-40-38-54-10z" fill="#f9bfcd"/></g>
+        <path d="M0 30 200 175 400 30V266a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="#c9142c"/>
+        <path class="flap" d="M0 34a14 14 0 0 1 14-14H386a14 14 0 0 1 14 14L212 178q-12 9-24 0z" fill="#dd2b42"/>
+        <g class="seal"><circle cx="200" cy="158" r="34" fill="#f3b33d"/><path d="M200 150c-5-10-20-7-20 4 0 9 12 15 20 22 8-7 20-13 20-22 0-11-15-14-20-4z" fill="#4a0a16"/></g>
+      </svg>
+    </button>
+    <p id="envHint"></p>
+  </section>
+
+  <section id="s-quiz" hidden>
+    <p class="count" id="count"></p>
+    <div class="card"><h2 id="qText"></h2><div class="opts" id="opts"></div><p class="say" id="say" aria-live="polite"></p></div>
+  </section>
+
+  <section id="s-ask" hidden>
+    <div class="pic" id="pic">
+      <svg viewBox="0 0 300 300" role="img" aria-label="Two cats under the moon">
+        <rect width="300" height="300" fill="#4a0a16"/><circle cx="150" cy="118" r="82" fill="#f3b33d"/>
+        <g fill="#fff6ee"><circle cx="38" cy="46" r="3"/><circle cx="262" cy="38" r="2.5"/><circle cx="276" cy="122" r="3"/><circle cx="26" cy="138" r="2"/></g>
+        <rect y="232" width="300" height="68" fill="#c9142c"/>
+        <g fill="none" stroke-width="11" stroke-linecap="round"><path d="M112 232c0 30 14 38 38 56" stroke="#1f0509"/><path d="M188 232c0 30-14 38-38 56" stroke="#fff6ee"/></g>
+        <g fill="#1f0509"><path d="M74 236c-6-50 8-82 38-82s38 32 34 82z"/><circle cx="116" cy="140" r="27"/><path d="M92 130 91 98l23 17zM118 114l22-15 2 32z"/></g>
+        <g fill="#fff6ee"><path d="M226 236c6-46-8-74-37-74s-36 28-33 74z"/><circle cx="184" cy="150" r="25"/><path d="M162 142l-2-31 22 15zM186 126l21-14 1 30z"/></g>
+      </svg>
+    </div>
+    <h1 id="askText"></h1>
+    <div class="row" id="row"><button class="btn" id="yes" type="button"></button><button class="btn plain" id="no" type="button"></button></div>
+  </section>
+
+  <section id="s-yes" hidden>
+    <h1 id="yay"></h1>
+    <div class="ticket"><h2 id="names"></h2><p id="tick"></p><p><b id="tries"></b></p></div>
+    <button class="btn" id="make" type="button"></button>
+    <button class="btn plain" id="again" type="button"></button>
+  </section>
+
+  <section id="s-form" hidden>
+    <h2 id="fTitle"></h2>
+    <form id="form">
+      <div class="two"><label><span id="lTo"></span><input name="to" maxlength="24" required></label><label><span id="lFrom"></span><input name="from" maxlength="24" required></label></div>
+      <label><span id="lPhoto"></span><input name="photo" type="file" accept="image/*"></label>
+      <p class="hint" id="photoHint"></p>
+      <div id="qs" style="display:grid;gap:20px"></div>
+      <button class="btn" id="build"></button>
+    </form>
+    <div class="done" id="done" hidden><p id="ready"></p><input id="link" readonly aria-label="Link"><button class="btn" id="copy" type="button"></button><button class="btn plain" id="view" type="button"></button></div>
+  </section>
+</main>
+
+<script>
+const T={
+en:{other:'Русский',on:'Sound on',off:'Sound off',env:n=>`${n}, you’ve got mail`,hint:'Tap the envelope to open it',count:(i,n)=>`Question ${i} of ${n}`,
+ wrong:['Nope. I’ll pretend I didn’t see that.','Really? Try again.','I’m telling your mum.'],right:['Of course you remember.','Correct. I’m blushing.','That’s why I like you.'],
+ ask:n=>`${n}, will you be my Valentine?`,yes:'Yes',no:['No','Too slow','Try again','Are you sure?','It’s shy','Nearly!','Just say yes','Give up?'],
+ yay:'I knew it!',tick:'14 February. One evening, two people, dessert first.',tries:n=>n?`Times you tried to say no: ${n}`:'You didn’t even try to say no',
+ make:'Make one for my person',again:'Watch it again',fTitle:'Make your own Valentine',to:'Their name',from:'Your name',photo:'Your photo together',photoHint:'In this demo the photo shows only in your own preview, not in the link.',
+ q:i=>`Question ${i}`,good:'Right answer',bad:'Wrong answer',build:'Create my Valentine',ready:'It’s ready. Send this link:',copy:'Copy link',copied:'Copied',view:'See how it looks',
+ demo:{to:'Emma',from:'Jack',q:[['Where did we first meet?','At that awful karaoke night','At the gym','In a past life'],['What do I always steal from you?','Your fries','Your passwords','Your car'],['Who said “I love you” first?','Me, by accident','You, obviously','The cat']]}},
+ru:{other:'English',on:'Звук включён',off:'Звук выключен',env:n=>`${n}, вам письмо`,hint:'Нажмите на конверт, чтобы открыть',count:(i,n)=>`Вопрос ${i} из ${n}`,
+ wrong:['Нет. Сделаем вид, что этого не было.','Серьёзно? Ещё раз.','Всё расскажу твоей маме.'],right:['Конечно, ты помнишь.','Верно. Я краснею.','Вот за это ты мне и нравишься.'],
+ ask:n=>`${n}, будешь моей валентинкой?`,yes:'Да',no:['Нет','Не успеешь','Ещё разок','Точно?','Она стесняется','Почти!','Просто скажи да','Сдаёшься?'],
+ yay:'Ура, это «да»!',tick:'14 февраля. Один вечер, двое людей, сначала десерт.',tries:n=>n?`Попыток сказать «нет»: ${n}`:'Ни одной попытки сказать «нет»',
+ make:'Сделать такую же',again:'Посмотреть ещё раз',fTitle:'Сделайте свою валентинку',to:'Имя получателя',from:'Ваше имя',photo:'Ваше общее фото',photoHint:'В примере фото видно только в вашем просмотре, в ссылку оно не попадает.',
+ q:i=>`Вопрос ${i}`,good:'Правильный ответ',bad:'Неправильный ответ',build:'Создать валентинку',ready:'Готово. Отправьте эту ссылку:',copy:'Скопировать ссылку',copied:'Скопировано',view:'Посмотреть, что вышло',
+ demo:{to:'Аня',from:'Макс',q:[['Где мы познакомились?','На том ужасном караоке','В спортзале','В прошлой жизни'],['Что я всегда у тебя ворую?','Картошку фри','Пароли','Машину'],['Кто первым сказал «люблю»?','Я, случайно','Конечно, ты','Кот']]}}};
+const $=id=>document.getElementById(id);
+let lang='en',data=null,qi=0,tries=0,photo=null,muted=false,screen='env';
+
+// link data lives after "#", so it is never sent to a server
+const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+function load(){
+  data=null;
+  try{
+    const d=dec(location.hash.slice(1));
+    if(typeof d.to==='string'&&typeof d.from==='string'&&Array.isArray(d.q)&&d.q.length&&d.q.every(q=>Array.isArray(q)&&q.length>2&&q.every(x=>typeof x==='string'))){data=d;if(T[d.lang])lang=d.lang}
+  }catch(e){}
+}
+const D=()=>data||T[lang].demo;
+
+function show(name){
+  screen=name;
+  for(const s of document.querySelectorAll('section'))s.hidden=s.id!=='s-'+name;
+  if(name!=='ask')resetNo();
+  document.querySelectorAll('.heart').forEach(h=>h.remove());
+  scrollTo(0,0);
+}
+function resetNo(){
+  const n=$('no');n.className='btn plain';n.style.cssText='';$('row').querySelector('.gap')?.remove();$('row').append(n);
+  $('yes').style.transform='';
+}
+function texts(){
+  const t=T[lang],d=D();document.documentElement.lang=lang;document.title=t.ask(d.to);
+  $('lang').textContent=t.other;$('sound').textContent=muted?t.off:t.on;
+  $('envTitle').textContent=t.env(d.to);$('envHint').textContent=t.hint;$('env').setAttribute('aria-label',t.hint);
+  $('askText').textContent=t.ask(d.to);$('yes').textContent=t.yes;$('no').textContent=t.no[tries%t.no.length];
+  $('yay').textContent=t.yay;$('names').textContent=`${d.to} + ${d.from}`;$('tick').textContent=t.tick;$('tries').textContent=t.tries(tries);
+  $('make').textContent=t.make;$('again').textContent=t.again;
+  $('fTitle').textContent=t.fTitle;$('lTo').textContent=t.to;$('lFrom').textContent=t.from;$('lPhoto').textContent=t.photo;$('photoHint').textContent=t.photoHint;
+  $('build').textContent=t.build;$('ready').textContent=t.ready;$('copy').textContent=t.copy;$('view').textContent=t.view;
+}
+function start(){qi=0;tries=0;$('env').classList.remove('open');texts();show('env')}
+
+function quiz(){
+  const t=T[lang],q=D().q[qi];
+  $('count').textContent=t.count(qi+1,D().q.length);$('qText').textContent=q[0];$('say').textContent='';
+  const box=$('opts');box.replaceChildren();
+  let locked=false,miss=0;
+  const list=q.slice(1).map((text,i)=>({text,ok:i===0}));
+  const k=(qi+1)%list.length;                       // right answer is not always first
+  [...list.slice(k),...list.slice(0,k)].forEach(o=>{
+    const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o.text;
+    b.onclick=()=>{
+      if(locked)return;
+      if(!o.ok){b.classList.add('bad');b.disabled=true;$('say').textContent=t.wrong[miss++%3];return}
+      locked=true;b.classList.add('good');$('say').textContent=t.right[qi%3];
+      setTimeout(()=>{if(screen!=='quiz')return;if(++qi<D().q.length)quiz();else{texts();show('ask')}},1100);
+    };
+    box.append(b);
+  });
+}
+
+function dodge(px,py){
+  const n=$('no'),r=n.getBoundingClientRect();
+  if(!n.classList.contains('run')){
+    const g=n.cloneNode(true);g.removeAttribute('id');g.classList.add('gap');g.tabIndex=-1;g.setAttribute('aria-hidden','true');n.after(g);
+    n.style.left=r.left+'px';n.style.top=r.top+'px';n.classList.add('run');document.body.append(n);n.offsetWidth;
+  }
+  tries++;n.textContent=T[lang].no[tries%T[lang].no.length];
+  $('yes').style.transform=`scale(${Math.min(1+tries*.06,1.5)})`;
+  const w=n.offsetWidth,h=n.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,y=$('yes').getBoundingClientRect();
+  let best=null,score=-1;
+  for(let i=0;i<40;i++){
+    const x=12+Math.random()*Math.max(0,W-w-24),t=12+Math.random()*Math.max(0,H-h-24);
+    if(x<y.right+30&&x+w>y.left-30&&t<y.bottom+30&&t+h>y.top-30)continue;
+    const s=Math.min(Math.hypot(x+w/2-px,t+h/2-py),260)+Math.random()*60;
+    if(s>score){score=s;best=[x,t]}
+  }
+  if(best){n.style.left=best[0]+'px';n.style.top=best[1]+'px'}
+}
+const flee=e=>{e.preventDefault();dodge(e.clientX,e.clientY)};
+$('no').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')flee(e)});
+$('no').addEventListener('pointerdown',flee);
+$('no').addEventListener('click',e=>{if(e.detail===0){const r=$('no').getBoundingClientRect();dodge(r.left,r.top)}});
+let lastW=innerWidth;   // phone address bar only changes height
+addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;if(screen==='ask')resetNo()}});
+
+$('yes').onclick=()=>{texts();show('yes');hearts();tune([523,659,784,1047],.13)};
+function hearts(){
+  const c=['#c9142c','#fff6ee','#f3b33d','#4a0a16'];
+  for(let i=0;i<60;i++){
+    const h=document.createElement('div'),z=16+Math.random()*26;h.className='heart';
+    h.innerHTML=`<svg width="${z}" height="${z}" viewBox="0 0 24 24"><path fill="${c[i%4]}" d="M12 6C9-1 0 2 0 9c0 6 8 9 12 14 4-5 12-8 12-14 0-7-9-10-12-3z"/></svg>`;
+    h.style.cssText=`left:${Math.random()*98}vw;--r:${Math.random()*500-250}deg;animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()*1.5}s`;
+    document.body.append(h);setTimeout(()=>h.remove(),7500);
+  }
+}
+let ac;
+function tune(notes,step){
+  if(muted)return;
+  try{ac??=new AudioContext();ac.resume();
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*step;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.7);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.75)});
+  }catch(e){}
+}
+$('env').onclick=()=>{
+  if($('env').classList.contains('open'))return;
+  $('env').classList.add('open');tune([392,494,587,784,587,784],.2);
+  setTimeout(()=>{quiz();show('quiz')},1250);
+};
+$('sound').onclick=()=>{muted=!muted;if(muted)ac?.suspend();$('sound').textContent=muted?T[lang].off:T[lang].on};
+$('lang').onclick=()=>{lang=lang==='en'?'ru':'en';texts();if(screen==='quiz')quiz();if(screen==='form')form()};
+$('again').onclick=start;
+
+function form(){
+  const t=T[lang],box=$('qs');box.replaceChildren();
+  t.demo.q.forEach((q,i)=>{
+    const f=document.createElement('fieldset');
+    [[t.q(i+1),q[0]],[t.good,q[1]],[t.bad,q[2]],[t.bad,q[3]]].forEach(([l,v])=>{
+      const a=document.createElement('label'),s=document.createElement('span'),p=document.createElement('input');
+      s.textContent=l;p.value=v;p.required=true;p.maxLength=80;p.dataset.q=i;a.append(s,p);f.append(a);
+    });box.append(f);
+  });
+  $('done').hidden=true;
+}
+$('make').onclick=()=>{form();show('form')};
+$('form').oninput=()=>{$('done').hidden=true};
+$('form').onsubmit=e=>{
+  e.preventDefault();const f=e.target,q=[[],[],[]];
+  f.querySelectorAll('[data-q]').forEach(p=>q[p.dataset.q].push(p.value.trim()));
+  const file=f.photo.files[0];
+  if(photo)URL.revokeObjectURL(photo);
+  photo=file?URL.createObjectURL(file):null;
+  $('link').value=location.href.split('#')[0]+'#'+enc({to:f.to.value.trim(),from:f.from.value.trim(),lang,q});
+  $('done').hidden=false;$('copy').textContent=T[lang].copy;$('done').scrollIntoView({block:'center'});
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('link').value)}catch(e){$('link').select();document.execCommand('copy')}
+  $('copy').textContent=T[lang].copied;
+};
+const cats=$('pic').innerHTML;
+$('view').onclick=()=>{
+  history.replaceState(null,'','#'+$('link').value.split('#')[1]);load();
+  if(photo){const i=new Image();i.src=photo;i.alt='';$('pic').replaceChildren(i)}else $('pic').innerHTML=cats;
+  start();
+};
+addEventListener('hashchange',()=>{load();start()});
+load();start();
+</script>
+</body>
+</html>
